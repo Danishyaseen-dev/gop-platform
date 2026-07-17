@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06060f">
+<title>NEXQORA — Fuel Network Intelligence</title>
+<link rel="icon" type="image/png" href="assets/brands/nexqora-mark-64.png">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="mark"><img src="assets/brands/nexqora-mark.png" alt="NEXQORA"></div>
+      <div>
+        <h1 class="nx-word">NEXQORA</h1>
+        <span class="nx-eyebrow">The next core of intelligence</span>
+        <p>Fuel Network Intelligence · Gas &amp; Oil Pakistan</p>
+      </div>
+    </div>
+    <h2>Sign in to continue</h2>
+    <div id="loginErr" class="err hidden"></div>
+    <form id="loginForm" autocomplete="on">
+      <div class="fld">
+        <label for="email">Email</label>
+        <input id="email" type="email" required autocomplete="username" placeholder="you@gop.pk">
+      </div>
+      <div class="fld">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" required autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button class="btn primary block" id="loginBtn" type="submit">Sign in</button>
+    </form>
+    <p class="hint-sm">First run seeds an administrator from your <code>.env</code>.</p>
+  </div>
+</div>
+
+<!-- ================= BOOT ================= -->
+<div id="boot" class="hidden"><div class="spin"></div></div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+
+  <header id="topbar">
+    <button id="burger" aria-label="Menu">☰</button>
+    <div class="mark"><img src="assets/brands/nexqora-mark.png" alt="NEXQORA"></div>
+    <div>
+      <h1 class="nx-word">NEXQORA</h1>
+      <div class="sub">Gas &amp; Oil Pakistan · Retail Network Intelligence</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="atg-pill" id="atgPill"><span class="dot-pulse"></span><span class="txt">—</span></div>
+    <div class="user-chip">
+      <span class="nm" id="userName">—</span>
+      <span class="rl" id="userRole">—</span>
+    </div>
+    <button class="mini" id="logout">Sign out</button>
+  </header>
+
+  <div id="shell">
+
+    <aside id="rail">
+      <!-- network KPIs -->
+      <section class="card">
+        <div class="card-t"><span>Network at a glance</span><span class="pill" id="scopePill">All Pakistan</span></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="util">
+          <div class="util-top"><span>Storage utilisation</span><b id="utilTxt">—</b></div>
+          <div class="track"><i id="utilBar" style="width:0%"></i></div>
+        </div>
+      </section>
+
+      <!-- fuel products -->
+      <section class="card">
+        <div class="card-t"><span>Fuel products</span><span class="pill">tap to filter map</span></div>
+        <div class="fuels" id="fuels"></div>
+      </section>
+
+      <!-- filters -->
+      <section class="card">
+        <div class="card-t"><span>Find &amp; filter</span></div>
+        <div class="fld">
+          <label for="regionSel">Sales region</label>
+          <select id="regionSel"><option value="">All regions</option></select>
+        </div>
+        <div class="fld" style="margin-bottom:0">
+          <label for="searchBox">Search outlet</label>
+          <input id="searchBox" list="siteList" placeholder="Type a station name…" autocomplete="off">
+          <datalist id="siteList"></datalist>
+        </div>
+      </section>
+
+      <!-- critical alerts -->
+      <section class="card">
+        <div class="card-t"><span>Critical stock alerts</span><span class="pill" id="alertCount">0</span></div>
+        <div id="alerts"></div>
+      </section>
+    </aside>
+
+    <main id="mapwrap">
+      <div id="map"></div>
+
+      <!-- route planner opens as its own full-page view -->
+      <a id="routeFab" class="route-fab" href="route.html" title="Open the route planner">🚚 Plan route</a>
+
+      <!-- site dashboard drawer -->
+      <aside id="drawer" role="dialog" aria-label="Site dashboard">
+        <div class="dw-h" id="dwH">
+          <button class="dw-x" id="dwX" aria-label="Close">✕</button>
+          <div class="dw-img" id="dwImg" hidden>
+            <img id="dwImgEl" alt="Depot image">
+            <div class="dw-img-actions" id="dwImgActions" hidden>
+              <button class="mini" id="dwImgUpload">Upload image</button>
+              <button class="mini" id="dwImgRemove" hidden>Remove</button>
+            </div>
+            <input type="file" id="dwImgFile" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <h2 id="dwTitle">—</h2>
+          <p id="dwSub">—</p>
+        </div>
+        <nav class="dw-t" id="dwTabs"></nav>
+        <div class="dw-b" id="dwBody"></div>
+      </aside>
+    </main>
+  </div>
+</div>
+
+<!-- ================= DIALOG / TOAST ================= -->
+<div id="modal">
+  <div class="mbox" id="mBox" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="mbox-h" id="mHead">
+      <h3 id="mTitle">—</h3>
+      <div class="mbox-ctrl">
+        <button type="button" id="mMin" title="Minimise" aria-label="Minimise">–</button>
+        <button type="button" id="mMax" title="Maximise" aria-label="Maximise">▢</button>
+        <button type="button" id="mClose" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="mb" id="mBody"></div>
+    <div class="mf" id="mFoot"></div>
+  </div>
+</div>
+<div id="toast"><div class="in" id="toastMsg"></div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="format.js"></script>
+<script src="dialog.js"></script>
+<script src="app.js"></script>
+<script src="manual_atg.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gop
+      POSTGRES_PASSWORD: gop
+      POSTGRES_DB: gop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://gop:gop@db:5432/gop
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@gop.pk}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@12345}
+      CORS_ORIGINS: "*"
+      # IMPORTANT: set to false once real ATG hardware feeds /api/atg/ingest
+      ATG_SIMULATOR: ${ATG_SIMULATOR:-true}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

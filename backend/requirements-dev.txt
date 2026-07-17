@@ -1,0 +1,14 @@
+# Local development only — SQLite, no PostgreSQL driver needed.
+# Use this if psycopg fails to install (e.g. on very new Python versions).
+fastapi>=0.115.5
+uvicorn[standard]>=0.32.1
+sqlalchemy>=2.0.36
+pydantic[email]>=2.10
+pydantic-settings>=2.6.1
+alembic>=1.13
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.2.1
+python-multipart>=0.0.19
+
+# testing (TestClient needs httpx)
+httpx>=0.27

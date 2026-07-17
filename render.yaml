@@ -1,0 +1,31 @@
+# Render.com blueprint — deploy with "New +" -> "Blueprint" after pushing this
+# repo to GitHub. Free plan notes:
+#   * the service sleeps after ~15 min idle (first request then takes ~30-60 s)
+#   * the disk is EPHEMERAL on the free plan: the SQLite DB and uploaded images
+#     reset on every deploy/restart. The app reseeds itself (1,275 sites +
+#     admin from env), so it always comes back working — but manual readings /
+#     uploads entered on the demo are not durable. Attach a paid disk at /data
+#     (or point DATABASE_URL at a managed Postgres) for real persistence.
+services:
+  - type: web
+    name: nexqora
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true          # strong random secret per service
+      - key: ENABLE_HSTS
+        value: "true"                # Render terminates TLS for you
+      - key: ADMIN_EMAIL
+        value: admin@gop.pk
+      - key: ADMIN_PASSWORD
+        sync: false                  # set this in the Render dashboard, not in git
+      - key: ATG_SIMULATOR
+        value: "true"                # demo data; set false when real ATG feeds /api/atg/ingest
+      - key: CORS_ORIGINS
+        value: "*"                   # same-origin app; API not meant for other origins

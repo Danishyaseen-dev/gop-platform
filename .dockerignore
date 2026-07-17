@@ -1,0 +1,12 @@
+# keep the build context small and secrets out of the image
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.env
+*.db
+*.db-wal
+*.db-shm
+*.bak
+backend/gop.db*
+backend/uploads
+.git

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240" role="img" aria-label="Petroleum terminal placeholder">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1638"/>
+      <stop offset="1" stop-color="#06060f"/>
+    </linearGradient>
+    <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2b4d"/>
+      <stop offset="1" stop-color="#15152a"/>
+    </linearGradient>
+    <linearGradient id="tank2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33335c"/>
+      <stop offset="1" stop-color="#1a1a33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#e879f9"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#sky)"/>
+  <!-- horizon glow -->
+  <ellipse cx="320" cy="196" rx="300" ry="40" fill="#6366f1" opacity=".12"/>
+  <!-- ground -->
+  <rect y="188" width="640" height="52" fill="#0b0b18"/>
+  <line x1="0" y1="188" x2="640" y2="188" stroke="url(#accent)" stroke-opacity=".55" stroke-width="2"/>
+  <!-- storage tanks -->
+  <g stroke="#4b4b7a" stroke-width="1.5">
+    <rect x="70"  y="96"  width="120" height="92" rx="6" fill="url(#tank)"/>
+    <ellipse cx="130" cy="96" rx="60" ry="14" fill="#3a3a66"/>
+    <rect x="250" y="72"  width="150" height="116" rx="7" fill="url(#tank2)"/>
+    <ellipse cx="325" cy="72" rx="75" ry="16" fill="#42426f"/>
+    <rect x="452" y="108" width="118" height="80" rx="6" fill="url(#tank)"/>
+    <ellipse cx="511" cy="108" rx="59" ry="13" fill="#3a3a66"/>
+  </g>
+  <!-- banding -->
+  <g fill="#6366f1" opacity=".22">
+    <rect x="70" y="122" width="120" height="3"/>
+    <rect x="250" y="106" width="150" height="3"/>
+    <rect x="452" y="140" width="118" height="3"/>
+  </g>
+  <!-- pipework -->
+  <g stroke="#5a5a8c" stroke-width="4" fill="none" opacity=".7">
+    <path d="M190 170 H250"/>
+    <path d="M400 170 H452"/>
+    <path d="M130 188 V176 H190"/>
+  </g>
+  <!-- droplet mark -->
+  <g transform="translate(300,150)">
+    <path d="M20 6 C10 22 4 30 4 40 a16 16 0 0 0 32 0 C36 30 30 22 20 6 Z" fill="url(#accent)"/>
+  </g>
+  <text x="320" y="224" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12"
+        fill="#8b91c0" letter-spacing="3">PETROLEUM TERMINAL</text>
+</svg>

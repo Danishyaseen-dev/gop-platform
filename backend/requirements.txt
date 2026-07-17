@@ -1,0 +1,16 @@
+# Core (works on Python 3.11 - 3.14)
+fastapi>=0.115.5
+uvicorn[standard]>=0.32.1
+sqlalchemy>=2.0.36
+pydantic[email]>=2.10
+pydantic-settings>=2.6.1
+alembic>=1.13
+# server-side calls to the routing engine (OSRM)
+httpx>=0.27
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.2.1
+python-multipart>=0.0.19
+
+# PostgreSQL driver. Not needed if you run on SQLite (the default for local dev).
+# If this line fails to install, delete it — SQLite will still work.
+psycopg[binary]>=3.2.10
