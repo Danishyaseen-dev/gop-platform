@@ -26,11 +26,15 @@ class Settings(BaseSettings):
 
     # DEV/DEMO ONLY. Real deployments push gauge data to /api/atg/ingest.
     ATG_SIMULATOR: bool = True
-    ATG_TICK_SECONDS: int = 15
+    # Writing ~3,900 readings every 15s floods the DB and slows everything.
+    # Tick every 5 minutes and only refresh a rotating sample of tanks per tick,
+    # so every tank still updates regularly but write volume drops ~99%.
+    ATG_TICK_SECONDS: int = 300
+    ATG_SAMPLE_PER_TICK: int = 400
     # Bound tank_readings so analytics stay fast: keep the newest N readings per
     # tank (enough for the history chart); prune every PRUNE_EVERY_TICKS ticks.
     READING_RETENTION_PER_TANK: int = 150
-    PRUNE_EVERY_TICKS: int = 40
+    PRUNE_EVERY_TICKS: int = 12
 
     # ---- uploads (depot images) ----
     # Stored OUTSIDE the app package. Relative paths resolve against backend/.

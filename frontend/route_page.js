@@ -76,15 +76,13 @@ const fmtDur = s => {
 function initMap() {
   map = L.map('map', { zoomControl: false }).setView([30.4, 70.5], 6);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+    { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
   const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
     { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' });
   const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
-  L.control.layers({ 'Dark': dark, 'Street': street, 'Report': light, 'Satellite': sat }, {},
+  L.control.layers({ 'Street': street, 'Report': light, 'Satellite': sat }, {},
     { position: 'topright', collapsed: true }).addTo(map);
   routeLayer = L.layerGroup().addTo(map);
   pinLayer = L.layerGroup().addTo(map);
@@ -128,9 +126,9 @@ function drawRoutes() {
   const best = S.routes[S.picked];
   if (best) {
     const dash = best.__straight ? '8 6' : null;
-    // NEXQORA indigo, with a soft violet glow underneath
-    L.polyline(best.geometry, { color: '#a855f7', weight: 11, opacity: .22 }).addTo(routeLayer);
-    L.polyline(best.geometry, { color: '#6366f1', weight: 5, opacity: 1, dashArray: dash }).addTo(routeLayer);
+    // GO green route line with a soft halo underneath
+    L.polyline(best.geometry, { color: '#2e9b4e', weight: 11, opacity: .18 }).addTo(routeLayer);
+    L.polyline(best.geometry, { color: '#2e9b4e', weight: 5, opacity: 1, dashArray: dash }).addTo(routeLayer);
     if (best.geometry.length) map.fitBounds(L.latLngBounds(best.geometry).pad(0.15));
   }
 }

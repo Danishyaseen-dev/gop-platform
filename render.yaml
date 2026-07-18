@@ -8,7 +8,7 @@
 #     (or point DATABASE_URL at a managed Postgres) for real persistence.
 services:
   - type: web
-    name: nexqora
+    name: go-platform
     runtime: docker
     plan: free
     dockerfilePath: ./backend/Dockerfile

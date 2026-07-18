@@ -11,7 +11,7 @@
 
 (function () {
   const STATUS_COLOR = {
-    draft: '#8b91c0', submitted: '#fbbf24', verified: '#34d399', corrected: '#f87171',
+    draft: '#8a94a6', submitted: '#d97706', verified: '#2e9b4e', corrected: '#e11b22',
   };
   let chartTank = null;   // tank id currently shown in the trend chart
 
@@ -45,23 +45,23 @@
 
     const gridY = [0, 0.25, 0.5, 0.75, 1].map(f => {
       const val = min + (max - min) * (1 - f), yy = pad.t + ih * f;
-      return `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="rgba(232,236,255,.10)"/>
-              <text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#8b91c0">${fmtL(val)}</text>`;
+      return `<line x1="${pad.l}" y1="${yy.toFixed(1)}" x2="${W - pad.r}" y2="${yy.toFixed(1)}" stroke="#e4e9ee"/>
+              <text x="${pad.l - 8}" y="${(yy + 3).toFixed(1)}" text-anchor="end" font-size="10" fill="#5f7183">${fmtL(val)}</text>`;
     }).join('');
 
     const dots = pts.map(p =>
-      `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.2" fill="${STATUS_COLOR[p.s] || '#6366f1'}">
+      `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.2" fill="${STATUS_COLOR[p.s] || '#2e9b4e'}">
          <title>${new Date(p.t).toLocaleString()} — ${fmtL(p.v)} (${p.s})</title></circle>`).join('');
 
     const fmtD = t => { const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1}`; };
 
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" class="matg-chart" role="img" aria-label="Stock trend">
       ${gridY}
-      <path d="${area}" fill="rgba(99,102,241,.18)" stroke="none"/>
-      <path d="${line}" fill="none" stroke="#6366f1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${area}" fill="rgba(46,155,78,.12)" stroke="none"/>
+      <path d="${line}" fill="none" stroke="#2e9b4e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${dots}
-      <text x="${pad.l}" y="${H - 8}" font-size="10" fill="#8b91c0">${fmtD(tMin)}</text>
-      <text x="${W - pad.r}" y="${H - 8}" text-anchor="end" font-size="10" fill="#8b91c0">${fmtD(tMax)}</text>
+      <text x="${pad.l}" y="${H - 8}" font-size="10" fill="#5f7183">${fmtD(tMin)}</text>
+      <text x="${W - pad.r}" y="${H - 8}" text-anchor="end" font-size="10" fill="#5f7183">${fmtD(tMax)}</text>
     </svg>`;
   }
 

@@ -1,4 +1,4 @@
-# Deploying NEXQORA
+# Deploying Gas & Oil Pakistan (GO)
 
 The app is one container: FastAPI serves the API **and** the frontend, SQLite
 needs no external services, and startup migrates + seeds itself. Any host that
@@ -35,16 +35,16 @@ The only genuinely free option where data survives restarts (needs a credit
 card for signup but is not charged). On an Always-Free ARM VM:
 
 ```bash
-sudo docker build -t nexqora -f backend/Dockerfile .
-sudo docker run -d --name nexqora --restart unless-stopped \
-  -p 80:8000 -v nexqora-data:/data \
+sudo docker build -t go-platform -f backend/Dockerfile .
+sudo docker run -d --name go-platform --restart unless-stopped \
+  -p 80:8000 -v go-platform-data:/data \
   -e ENVIRONMENT=production \
   -e SECRET_KEY="$(openssl rand -base64 48)" \
   -e ADMIN_EMAIL=admin@gop.pk -e ADMIN_PASSWORD='YourStrongPassword!' \
-  nexqora
+  go-platform
 ```
 
-The named volume `nexqora-data` keeps the DB and uploads across restarts and
+The named volume `go-platform-data` keeps the DB and uploads across restarts and
 upgrades. Put Caddy or an Oracle load balancer in front for HTTPS, then set
 `ENABLE_HSTS=true`.
 

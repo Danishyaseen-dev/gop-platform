@@ -6,7 +6,7 @@ generic SVG illustration for depots), so nothing ever breaks.
 
 | File            | Used for                                                        | Suggested size            |
 |-----------------|-----------------------------------------------------------------|---------------------------|
-| `go.png`        | Station map pins where RO type is **Dealer** or **GO - COCO**    | 128×128 px, square, transparent PNG |
+| `go.png`        | Station map pins (Dealer + GO - COCO) — ALREADY PRESENT (from go.logo.jpg) | 128×128 px, square, transparent PNG |
 | `aramco.png`    | Station map pins where RO type is **Aramco**                     | 128×128 px, square, transparent PNG |
 | `depot.jpg`     | Default depot photo — map pins + depot dashboard header banner    | ~1200×450 px (wide), JPG/PNG/WebP  |
 

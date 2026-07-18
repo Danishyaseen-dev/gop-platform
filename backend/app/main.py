@@ -46,14 +46,23 @@ async def simulator_loop() -> None:
     """
     log.warning("ATG SIMULATOR IS ON — readings are synthetic. Set ATG_SIMULATOR=false in production.")
     tick = 0
+    offset = 0
     while True:
         try:
             db = SessionLocal()
             try:
-                tank_list = db.execute(select(Tank).where(Tank.is_active.is_(True))).scalars().all()
-                db.bulk_save_objects([simulate_reading(t) for t in tank_list])
+                tank_list = db.execute(
+                    select(Tank).where(Tank.is_active.is_(True)).order_by(Tank.id)
+                ).scalars().all()
+                # Rotating window: only a sample of tanks gets a fresh reading per
+                # tick, so the whole fleet cycles through without flooding the DB.
+                n = len(tank_list)
+                take = min(settings.ATG_SAMPLE_PER_TICK, n) if n else 0
+                batch = [tank_list[(offset + i) % n] for i in range(take)] if n else []
+                offset = (offset + take) % n if n else 0
+                db.bulk_save_objects([simulate_reading(t) for t in batch])
                 db.commit()
-                log.info("simulator: wrote %d readings", len(tank_list))
+                log.info("simulator: wrote %d/%d readings (rotating sample)", len(batch), n)
                 tick += 1
                 # Prune shortly after boot (tick 1) and then periodically — in the
                 # background worker so startup never blocks on a big delete.

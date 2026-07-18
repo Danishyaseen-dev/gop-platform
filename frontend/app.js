@@ -147,18 +147,17 @@ function initMap() {
   map = L.map('map', { zoomControl: false, preferCanvas: true }).setView([30.4, 70.5], 6);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-  // NEXQORA is a dark brand — the dark basemap is the default so the map reads
-  // as part of the product. Light/street/satellite stay available.
-  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
+  // Light basemap by default to match the GO light theme.
   const light = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-    { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' });
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+    { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
   const street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     { maxZoom: 19, attribution: '&copy; OpenStreetMap' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+  const dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' });
 
-  L.control.layers({ 'Dark': dark, 'Report': light, 'Street': street, 'Satellite': sat }, {},
+  L.control.layers({ 'Report': light, 'Street': street, 'Satellite': sat, 'Dark': dark }, {},
     { position: 'topright', collapsed: true }).addTo(map);
 
   cluster = L.markerClusterGroup({
@@ -376,7 +375,7 @@ async function openSite(id) {
   clearInterval(S.poll);
   S.poll = setInterval(() => {
     if ($('drawer').classList.contains('open') && ['overview', 'tanks'].includes(S.tab)) paintDrawer(true);
-  }, 15000);
+  }, 30000);   // 30s — gauge data only changes every few minutes now
 }
 function closeDrawer() {
   $('drawer').classList.remove('open');
@@ -852,8 +851,8 @@ async function boot() {
     $('app').classList.remove('hidden');
     setTimeout(() => map.invalidateSize(), 100);
 
-    // background refresh — cheap endpoints only
-    setInterval(() => { loadAtgStatus(); loadAlerts(); loadOverview(); loadFuels(); }, 30000);
+    // background refresh — cheap endpoints only, once a minute is plenty
+    setInterval(() => { loadAtgStatus(); loadAlerts(); loadOverview(); loadFuels(); }, 60000);
   } catch (e) {
     console.error(e);
     $('boot').classList.add('hidden');
