@@ -80,9 +80,42 @@ def ensure_admin(db: Session) -> None:
     log.info("admin ready: %s", email)
 
 
+# Pakistan bounding box (generous). Anything outside is a coordinate-entry
+# error: flagged in the DB, warned in the log, and marked in the UI.
+PK_LAT_MIN, PK_LAT_MAX = 23.5, 37.1
+PK_LON_MIN, PK_LON_MAX = 60.8, 77.9
+
+
+def in_pakistan_bbox(lat: float, lon: float) -> bool:
+    return PK_LAT_MIN <= lat <= PK_LAT_MAX and PK_LON_MIN <= lon <= PK_LON_MAX
+
+
+def flag_coordinate_outliers(db: Session) -> int:
+    """
+    Data-quality guard, run on every boot (cheap, idempotent): flag any site
+    whose coordinates fall outside Pakistan's bounding box so bad data is
+    visible instead of silently plotting in the wrong country.
+    """
+    flagged = 0
+    for s in db.query(Site).all():
+        bad = not in_pakistan_bbox(s.lat, s.lon)
+        if bad and not s.coords_flagged:
+            log.warning("coordinate outlier: site %s '%s' at (%s, %s) is outside Pakistan — flagged",
+                        s.id, s.name, s.lat, s.lon)
+        if s.coords_flagged != bad:
+            s.coords_flagged = bad
+        if bad:
+            flagged += 1
+    db.commit()
+    if flagged:
+        log.warning("coordinate guard: %d site(s) flagged for verification", flagged)
+    return flagged
+
+
 def seed(db: Session) -> None:
-    ensure_admin(db)          # always
-    seed_network(db)          # once
+    ensure_admin(db)              # always
+    seed_network(db)              # once
+    flag_coordinate_outliers(db)  # always — data-quality guard
 
 
 def seed_network(db: Session) -> None:

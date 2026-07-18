@@ -87,10 +87,10 @@
           <div class="fld"><label>Reading date/time</label><input id="maAt" type="datetime-local"></div>
         </div>
         <div class="f4">
-          <div class="fld"><label>Opening (L)</label><input id="maOpen" type="number" min="0" step="1" value="0"></div>
-          <div class="fld"><label>Received (L)</label><input id="maRecv" type="number" min="0" step="1" value="0"></div>
-          <div class="fld"><label>Issued (L)</label><input id="maIssue" type="number" min="0" step="1" value="0"></div>
-          <div class="fld"><label>Current dip (L)</label><input id="maCurr" type="number" min="0" step="1" value="0"></div>
+          <div class="fld"><label>Opening (Litres)</label><input id="maOpen" type="number" min="0" step="1" value="0"></div>
+          <div class="fld"><label>Received (Litres)</label><input id="maRecv" type="number" min="0" step="1" value="0"></div>
+          <div class="fld"><label>Issued (Litres)</label><input id="maIssue" type="number" min="0" step="1" value="0"></div>
+          <div class="fld"><label>Current dip (Litres)</label><input id="maCurr" type="number" min="0" step="1" value="0"></div>
         </div>
         <div class="matg-calc" id="maCalc"></div>
         <div class="f4">
@@ -197,10 +197,10 @@
       <p class="hint-sm">A correction creates a new linked reading. The original stays in history and is
       marked <b>corrected</b> once this is verified.</p>
       <div class="f4">
-        <div class="fld"><label>Opening (L)</label><input id="cOpen" type="number" min="0" value="0"></div>
-        <div class="fld"><label>Received (L)</label><input id="cRecv" type="number" min="0" value="0"></div>
-        <div class="fld"><label>Issued (L)</label><input id="cIssue" type="number" min="0" value="0"></div>
-        <div class="fld"><label>Current dip (L)</label><input id="cCurr" type="number" min="0" value="0"></div>
+        <div class="fld"><label>Opening (Litres)</label><input id="cOpen" type="number" min="0" value="0"></div>
+        <div class="fld"><label>Received (Litres)</label><input id="cRecv" type="number" min="0" value="0"></div>
+        <div class="fld"><label>Issued (Litres)</label><input id="cIssue" type="number" min="0" value="0"></div>
+        <div class="fld"><label>Current dip (Litres)</label><input id="cCurr" type="number" min="0" value="0"></div>
       </div>
       <div class="fld" style="margin-bottom:0"><label>Reason / remarks</label><input id="cRemarks" placeholder="Why the correction?"></div>`,
       `<button class="mini" data-close>Cancel</button>

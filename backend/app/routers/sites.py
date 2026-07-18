@@ -26,7 +26,8 @@ def map_points(
     returns only what a marker needs (no tanks, no readings).
     """
     q = select(Site.id, Site.kind, Site.name, Site.ro_type, Site.region,
-               Site.zone, Site.lat, Site.lon, Site.depot_id, Site.image_path).where(Site.is_active.is_(True))
+               Site.zone, Site.lat, Site.lon, Site.depot_id, Site.image_path,
+               Site.coords_flagged).where(Site.is_active.is_(True))
     if kind:
         q = q.where(Site.kind == kind)
     if region:
@@ -39,7 +40,8 @@ def map_points(
     return [
         {"id": r.id, "kind": r.kind, "name": r.name, "roType": r.ro_type,
          "region": r.region, "zone": r.zone, "lat": r.lat, "lon": r.lon, "depotId": r.depot_id,
-         "image": f"/uploads/{r.image_path}" if r.image_path else None}
+         "image": f"/uploads/{r.image_path}" if r.image_path else None,
+         "coordsFlagged": bool(r.coords_flagged)}
         for r in rows
     ]
 
@@ -143,6 +145,34 @@ def dashboard(site_id: int, db: Session = Depends(get_db), _: User = Depends(cur
                      for p in by_product.values()],
         "tanks": tank_payload,
     }
+
+
+@router.patch("/{site_id}/coordinates")
+def update_coordinates(site_id: int, body: dict,
+                       db: Session = Depends(get_db), user: User = Depends(require("admin"))):
+    """
+    Admin-only fix for a mis-plotted pin — corrects lat/lon from the app without
+    a redeploy. Audited, and the outside-Pakistan flag is recomputed.
+    """
+    from ..seed import in_pakistan_bbox
+
+    s = db.get(Site, site_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Site not found")
+    try:
+        lat, lon = float(body.get("lat")), float(body.get("lon"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=422, detail="lat and lon must be numbers")
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(status_code=422, detail="lat/lon out of range")
+
+    before = {"lat": s.lat, "lon": s.lon, "flagged": s.coords_flagged}
+    s.lat, s.lon = lat, lon
+    s.coords_flagged = not in_pakistan_bbox(lat, lon)
+    db.commit()
+    record(db, user, "SITE_COORDS_UPDATE", "site", s.id,
+           {"name": s.name, "before": before, "after": {"lat": lat, "lon": lon, "flagged": s.coords_flagged}})
+    return {"ok": True, "lat": s.lat, "lon": s.lon, "coords_flagged": s.coords_flagged}
 
 
 @router.post("", response_model=SiteOut, status_code=201)

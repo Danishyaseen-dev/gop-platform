@@ -196,6 +196,19 @@ async function loadBrandAssets() {
 // The default depot photo, else the bundled generic illustration.
 const depotFallbackImage = () => (brandReady.depot ? BRAND_ASSETS.depot : DEPOT_PLACEHOLDER);
 
+// Brand key shown on the map. Uses the same cached logo URLs as the pins;
+// falls back to the text badges when a logo file is absent.
+function renderMapLegend() {
+  const el = $('mapLegend');
+  if (!el) return;
+  const item = (img, badgeHtml, label) =>
+    `<span class="ml-item">${img ? `<img src="${img}" alt="">` : badgeHtml}<i>${label}</i></span>`;
+  el.innerHTML =
+    item(brandReady.go ? BRAND_ASSETS.go : null, '<b class="ml-badge">GO</b>', 'GO station') +
+    item(brandReady.aramco ? BRAND_ASSETS.aramco : null, '<b class="ml-badge">AR</b>', 'Aramco') +
+    item(brandReady.depot ? BRAND_ASSETS.depot : null, '<b class="ml-badge">🛢</b>', 'Depot');
+}
+
 function brandOf(s) {
   const t = (s.roType || '').toLowerCase();
   if (t.includes('aramco')) return { cls: 'aramco', txt: 'AR', logo: brandReady.aramco ? BRAND_ASSETS.aramco : null };
@@ -226,16 +239,18 @@ function drawSites() {
   const batch = [];
   for (const s of stations) {
     const b = brandOf(s);
+    const flagged = s.coordsFlagged ? ' coords-flagged' : '';
     const m = L.marker([s.lat, s.lon], {
       icon: L.divIcon({
         className: '',
-        html: `<div class="stn ${b.cls} ${b.logo ? 'has-logo' : ''}" style="--c:${colorFor(s.region)}">
+        html: `<div class="stn ${b.cls} ${b.logo ? 'has-logo' : ''}${flagged}" style="--c:${colorFor(s.region)}">
                  <div class="bd">${b.logo ? `<img src="${b.logo}" alt="">` : b.txt}</div>
                  <div class="lb">${esc(s.name)}</div></div>`,
         iconSize: [26, 26], iconAnchor: [13, 13],
       }),
     });
-    m.bindTooltip(esc(s.name), { direction: 'top', offset: [0, -14] });
+    m.bindTooltip(esc(s.name) + (s.coordsFlagged ? ' — ⚠ coordinates need verification' : ''),
+      { direction: 'top', offset: [0, -14] });
     m.on('click', () => openSite(s.id));
     S.markers.set(s.id, m);
     batch.push(m);
@@ -844,6 +859,7 @@ async function boot() {
 
     initMap();
     await loadBrandAssets();   // must resolve before the first drawSites()
+    renderMapLegend();
     await Promise.all([loadFilters(), loadSites(), loadOverview(), loadFuels(), loadAlerts(), loadAtgStatus()]);
     // (route planning lives on its own page — see route.html / route_page.js)
 

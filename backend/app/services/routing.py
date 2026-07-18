@@ -27,7 +27,8 @@ from ..config import settings
 
 log = logging.getLogger("gop")
 
-OSRM_TIMEOUT = 20.0
+# keep the UI responsive: fail over to straight-line rather than hang
+OSRM_TIMEOUT = 10.0
 
 
 def haversine_km(a: dict, b: dict) -> float:

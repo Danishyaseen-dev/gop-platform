@@ -171,7 +171,7 @@ async function getRoute() {
     });
     S.routes = d.routes.map(r => ({ ...r, __straight: !d.is_road_route }));
     S.picked = 0;
-    $('enginePill').textContent = d.is_road_route ? 'REAL ROADS · OSRM' : 'STRAIGHT-LINE (fallback)';
+    $('enginePill').textContent = d.is_road_route ? 'Road distance (OSRM)' : 'Straight-line (estimate)';
     $('enginePill').className = 'rp-engine ' + (d.is_road_route ? 'live' : 'sim');
     setStatus(d.is_road_route
       ? (S.routes.length > 1
@@ -251,7 +251,7 @@ async function boot() {
     const [sites, cfg] = await Promise.all([api('/api/sites/map'), api('/api/routing/config')]);
     S.sites = sites;
     $('rpSiteList').innerHTML = sites.slice(0, 2000).map(s => `<option value="${esc(s.name)}">`).join('');
-    $('enginePill').textContent = cfg.default === 'osrm' ? 'REAL ROADS · OSRM' : cfg.default.toUpperCase();
+    $('enginePill').textContent = cfg.default === 'osrm' ? 'Road distance (OSRM)' : cfg.default.toUpperCase();
     $('enginePill').className = 'rp-engine live';
   } catch (e) { toast(esc(e.message), true); }
 

@@ -45,6 +45,9 @@ class Site(SoftDeleteMixin, Base):
     depot_id: Mapped[int | None] = mapped_column(ForeignKey("sites.id", ondelete="SET NULL"), nullable=True)
     # stored filename of an uploaded depot image (served from /uploads); null = use placeholder
     image_path: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # data-quality guard: True when lat/lon falls outside Pakistan's bounding
+    # box — surfaced in the UI as "coordinates need verification"
+    coords_flagged: Mapped[bool] = mapped_column(Boolean, default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
